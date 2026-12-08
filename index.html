@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wedding Quest v2.0 | Happy Marriage Sir!</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background-color: #1a1625;
+      color: #ffffff;
+      font-family: 'Press Start 2P', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      color: #9a2254;
+      text-shadow: 3px 3px 0px #000;
+      margin-bottom: 12px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      background-color: #7ec8e3;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 16, 36, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 20;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .overlay h2 {
+      color: #ffd166;
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .overlay p {
+      font-size: 0.72rem;
+      line-height: 1.8;
+      color: #e0e0e0;
+      max-width: 580px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      background-color: #75071b;
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.85rem;
+      padding: 14px 24px;
+      border: 3px solid #fff;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px #000;
+      transition: transform 0.1s;
+    }
+
+    .btn:hover {
+      background-color: #ff758f;
+      transform: translate(-2px, -2px);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #000;
+    }
+
+    #mobile-controls {
+      position: absolute;
+      inset: auto 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 14px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .dpad-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      min-width: 54px;
+      min-height: 54px;
+      padding: 0 12px;
+      background: rgba(26, 22, 37, 0.28);
+      color: rgba(255, 255, 255, 0.85);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      border-radius: 0;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .touch-btn.is-pressed {
+      transform: translateY(2px);
+      background: rgba(255, 77, 109, 0.5);
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    @media (min-width: 769px) {
+      #mobile-controls {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Congratulations Sir! Wishing you a lifetime of zero bugs, 100% uptime, and infinite happiness! -->
+
+  <h1>WEDDING QUEST v2.0</h1>
+
+  <div id="game-container">
+    <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+    <div id="mobile-controls" aria-label="Game controls">
+      <div class="dpad-group">
+        <button type="button" class="touch-btn" id="btn-left" aria-label="Move Left">◀</button>
+        <button type="button" class="touch-btn" id="btn-right" aria-label="Move Right">▶</button>
+      </div>
+      <button type="button" class="touch-btn" id="btn-jump" aria-label="Jump">▲</button>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="overlay">
+      <h2>HELP MR.CHAN REACH THE ALTAR!</h2>
+      <p>
+        Collect <strong>24 Love Points</strong> to unlock Marriage v2.0.<br>
+        Grab <strong>Coffee Cups</strong> for +25 HP &amp; Speed Boost!<br>
+        Dodge <strong>404 Bugs</strong> (-25 HP) or your code will crash.<br><br>
+        <strong>Arrows / A-D</strong>: Move &nbsp;|&nbsp; <strong>Space / W / Up</strong>: Jump
+      </p>
+      <button class="btn" id="start-btn">START QUEST</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="overlay hidden">
+      <h2 style="color: #ff4d6d;">FATAL ERROR 404!<br>HP DEPLETED</h2>
+      <p>
+        Too many syntax bugs slowed Sir down before reaching the altar.<br><br>
+        Hit debug and try again!
+      </p>
+      <button class="btn" id="retry-btn">DEBUG &amp; RETRY</button>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="win-screen" class="overlay hidden">
+      <h2>QUEST COMPLETE!<br>MARRIAGE v2.0 DEPLOYED</h2>
+      <p>
+        Dear Mr. Chan and Mrs. Chan,<br><br>
+        Congratulations on getting married! May your love be as strong as your code, and may your life together be filled with joy, laughter, and endless adventures.<br><br>
+      </p>
+      <button class="btn" id="replay-btn">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const startScreen = document.getElementById('start-screen');
+    const gameoverScreen = document.getElementById('gameover-screen');
+    const winScreen = document.getElementById('win-screen');
+    const startBtn = document.getElementById('start-btn');
+    const retryBtn = document.getElementById('retry-btn');
+    const replayBtn = document.getElementById('replay-btn');
+
+    // ==========================================
+    // 1. RETRO 8-BIT SOUND SYNTHESIZER
+    // ==========================================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'jump') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      } else if (type === 'collect') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.07);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } else if (type === 'coffee') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(880, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === 'hurt') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(70, now + 0.25);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'win') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'square';
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.frequency.setValueAtTime(freq, now + idx * 0.12);
+          g.gain.setValueAtTime(0.08, now + idx * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.25);
+          o.start(now + idx * 0.12);
+          o.stop(now + idx * 0.12 + 0.25);
+        });
+      }
+    }
+
+    // ==========================================
+    // 2. PIXEL ART SPRITES
+    // ==========================================
+    const PALETTE = {
+      '.': null,
+      'K': '#1a1a1a',
+      'W': '#ffffff',
+      'S': '#ffcdb2',
+      'R': '#ff4d6d',
+      'Y': '#ffd166',
+      'C': '#4cc9f0',
+      'B': '#6d4c41',
+      'G': '#52b788',
+      'O': '#f77f00'
+    };
+
+    const GROOM_SPRITE = [
+      "....KKKK....",
+      "...KKKKKK...",
+      "...KSSSSK...",
+      "...KSKSKK...",
+      "...KSSSSK...",
+      "....KKKK....",
+      "..KKKKKKKK..",
+      ".KKKWKKWKKK.",
+      ".KKKWRWKKKK.",
+      ".SSKKKKKKSS.",
+      ".SSKKKKKKSS.",
+      "...KKKKKK...",
+      "...KK..KK...",
+      "...KK..KK...",
+      "..KKK..KKK..",
+      "............"
+    ];
+
+    const BRIDE_SPRITE = [
+      "...WWWWWW...",
+      "..WBBBBBBW..",
+      ".WWBSSSSBWW.",
+      ".WWBSKSKBWW.",
+      ".WWBSSSSBWW.",
+      "..WWBBBBWW..",
+      "...WWWWWW...",
+      "..WWWWWWWW..",
+      ".SSWWWRWWSS.",
+      ".SSWWWWWWSS.",
+      "..WWWWWWWW..",
+      ".WWWWWWWWWW.",
+      "WWWWWWWWWWWW",
+      "WWWWWWWWWWWW",
+      ".WW..WW..WW.",
+      "............"
+    ];
+
+    const RING_SPRITE = [
+      "....CC....",
+      "...CCCC...",
+      "....CC....",
+      "..YYYYYY..",
+      ".YY....YY.",
+      "YY......YY",
+      "YY......YY",
+      ".YY....YY.",
+      "..YYYYYY..",
+      ".........."
+    ];
+
+    const HEART_SPRITE = [
+      "..........",
+      ".RR....RR.",
+      "RRRR..RRRR",
+      "RRRRRRRRRR",
+      "RRRRRRRRRR",
+      ".RRRRRRRR.",
+      "..RRRRRR..",
+      "...RRRR...",
+      "....RR....",
+      ".........."
+    ];
+
+    const COFFEE_SPRITE = [
+      "...W..W...",
+      "....W..W..",
+      "..WWWWWW..",
+      ".WBBBBBBWW",
+      ".WBBBBBBWW",
+      ".WBBBBBBW.",
+      ".WBBBBBBW.",
+      "..WWWWWW..",
+      "..........",
+      ".........."
+    ];
+
+    const BUG_SPRITE = [
+      "..R......R..",
+      "...R....R...",
+      "..GGGGGGGG..",
+      ".GGRGGGGRGG.",
+      "GGGGGGGGGGGG",
+      "G.GGGGGGGG.G",
+      "G.G......G.G",
+      "...GG..GG...",
+      "............",
+      "............"
+    ];
+
+    function drawPixelArt(matrix, x, y, pixelSize) {
+      for (let row = 0; row < matrix.length; row++) {
+        for (let col = 0; col < matrix[row].length; col++) {
+          const char = matrix[row][col];
+          const color = PALETTE[char];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(
+              Math.floor(x + col * pixelSize),
+              Math.floor(y + row * pixelSize),
+              pixelSize,
+              pixelSize
+            );
+          }
+        }
+      }
+    }
+
+    // ==========================================
+    // 3. GAME STATE, PLATFORMS & ENTITIES
+    // ==========================================
+    let gameRunning = false;
+    let score = 0;
+    let combo = 0;
+    const TARGET_SCORE = 24;
+    const GROUND_Y = 385;
+
+    const player = {
+      x: 60,
+      y: GROUND_Y - 64,
+      width: 48,
+      height: 64,
+      vx: 0,
+      vy: 0,
+      baseSpeed: 5,
+      jumpPower: -12.5,
+      gravity: 0.65,
+      grounded: true,
+      standingPlatform: null,
+      hp: 100,
+      maxHp: 100,
+      invulnTimer: 0,
+      speedBoostTimer: 0
+    };
+
+    const bride = {
+      x: 705,
+      y: GROUND_Y - 64,
+      width: 48,
+      height: 64
+    };
+
+    const platforms = [
+      { x: 180, startX: 180, y: 280, width: 150, height: 16, minX: 90, maxX: 270, vx: 1.4, dx: 0 },
+      { x: 430, startX: 430, y: 230, width: 160, height: 16, minX: 360, maxX: 520, vx: -1.7, dx: 0 }
+    ];
+
+    let items = [];
+    let bugs = [];
+    let particles = [];
+    let floatingTexts = [];
+    let screenShake = 0;
+
+    let clouds = [
+      { x: 100, y: 75, speed: 0.3 },
+      { x: 400, y: 100, speed: 0.2 },
+      { x: 680, y: 65, speed: 0.35 }
+    ];
+
+    const keys = { left: false, right: false, up: false };
+
+    // ==========================================
+    // 4. CONTROLS
+    // ==========================================
+    function tryJump() {
+      if (player.grounded && gameRunning) {
+        player.vy = player.jumpPower;
+        player.grounded = false;
+        player.standingPlatform = null;
+        playSound('jump');
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+      if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW') {
+        tryJump();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    });
+
+    const activePointers = new Map();
+    const touchControls = [
+      ['btn-left', 'left'],
+      ['btn-right', 'right'],
+      ['btn-jump', 'up']
+    ];
+
+    function syncTouchKey(key) {
+      let pressed = false;
+      for (const mapped of activePointers.values()) {
+        if (mapped === key) {
+          pressed = true;
+          break;
+        }
+      }
+      keys[key] = pressed;
+
+      for (const [id, mappedKey] of touchControls) {
+        if (mappedKey === key) {
+          document.getElementById(id).classList.toggle('is-pressed', pressed);
+        }
+      }
+    }
+
+    function releaseTouchPointer(pointerId) {
+      const key = activePointers.get(pointerId);
+      if (!key) return;
+      activePointers.delete(pointerId);
+      syncTouchKey(key);
+    }
+
+    function clearTouchInputs() {
+      activePointers.clear();
+      ['left', 'right', 'up'].forEach(syncTouchKey);
+    }
+
+    for (const [id, key] of touchControls) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, key);
+        syncTouchKey(key);
+        if (key === 'up') tryJump();
+      });
+      el.addEventListener('pointerup', (e) => releaseTouchPointer(e.pointerId));
+      el.addEventListener('pointercancel', (e) => releaseTouchPointer(e.pointerId));
+      el.addEventListener('lostpointercapture', (e) => releaseTouchPointer(e.pointerId));
+    }
+
+    window.addEventListener('blur', clearTouchInputs);
+
+    // ==========================================
+    // 5. VISUAL EFFECTS (PARTICLES & FLOATING TEXT)
+    // ==========================================
+    function createParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6 - 2,
+          size: 4 + Math.random() * 4,
+          color,
+          life: 25
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 45 });
+    }
+
+    // ==========================================
+    // 6. BACKGROUND & PLATFORMS
+    // ==========================================
+    function drawBackground() {
+      ctx.fillStyle = '#8ecae6';
+      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+      ctx.fillStyle = '#ffffff';
+      clouds.forEach(c => {
+        c.x += c.speed;
+        if (c.x > canvas.width + 60) c.x = -80;
+        ctx.fillRect(c.x, c.y, 60, 20);
+        ctx.fillRect(c.x + 12, c.y - 12, 36, 12);
+      });
+
+      const archX = 690;
+      const archY = GROUND_Y - 96;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(archX, archY, 10, 96);
+      ctx.fillRect(archX + 68, archY, 10, 96);
+      ctx.fillRect(archX - 6, archY, 90, 12);
+      ctx.fillStyle = '#ff4d6d';
+      ctx.fillRect(archX + 10, archY - 4, 16, 12);
+      ctx.fillRect(archX + 52, archY - 4, 16, 12);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(archX + 34, archY - 6, 10, 10);
+
+      platforms.forEach(plat => {
+        ctx.fillStyle = '#52b788';
+        ctx.fillRect(Math.floor(plat.x), plat.y, plat.width, 6);
+        ctx.fillStyle = '#7f5539';
+        ctx.fillRect(Math.floor(plat.x), plat.y + 6, plat.width, plat.height - 6);
+        ctx.strokeStyle = '#1a1625';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(Math.floor(plat.x), plat.y, plat.width, plat.height);
+      });
+
+      ctx.fillStyle = '#52b788';
+      ctx.fillRect(0, GROUND_Y, canvas.width, 16);
+      ctx.fillStyle = '#40916c';
+      ctx.fillRect(0, GROUND_Y + 16, canvas.width, 8);
+      ctx.fillStyle = '#7f5539';
+      ctx.fillRect(0, GROUND_Y + 24, canvas.width, canvas.height - GROUND_Y - 24);
+    }
+
+    // ==========================================
+    // 7. SPAWNING & GAME LOGIC
+    // ==========================================
+    let spawnTimer = 0;
+
+    function spawnObjects() {
+      spawnTimer++;
+
+      if (spawnTimer % 65 === 0) {
+        const roll = Math.random();
+        let type = 'heart';
+        if (roll < 0.15) type = 'coffee';
+        else if (roll < 0.6) type = 'ring';
+        items.push({
+          x: Math.random() * (canvas.width - 200) + 60,
+          y: -30,
+          size: 30,
+          vy: 2.2 + Math.random() * 1.6,
+          type
+        });
+      }
+
+      const bugInterval = Math.max(85, 145 - score * 3);
+      if (spawnTimer % bugInterval === 0) {
+        const bugSpeed = -3.0 - Math.min(2.5, score * 0.15);
+        bugs.push({
+          x: canvas.width - 130,
+          y: GROUND_Y - 30,
+          width: 36,
+          height: 30,
+          vx: bugSpeed
+        });
+      }
+    }
+
+    function checkCollision(a, b) {
+      return (
+        a.x < b.x + (b.width || b.size) &&
+        a.x + a.width > b.x &&
+        a.y < b.y + (b.height || b.size) &&
+        a.y + a.height > b.y
+      );
+    }
+
+    function update() {
+      if (!gameRunning) return;
+
+      if (player.invulnTimer > 0) player.invulnTimer--;
+      if (player.speedBoostTimer > 0) player.speedBoostTimer--;
+      if (screenShake > 0) screenShake--;
+
+      platforms.forEach(plat => {
+        const prevX = plat.x;
+        plat.x += plat.vx;
+        if (plat.x <= plat.minX) {
+          plat.x = plat.minX;
+          plat.vx = Math.abs(plat.vx);
+        } else if (plat.x >= plat.maxX) {
+          plat.x = plat.maxX;
+          plat.vx = -Math.abs(plat.vx);
+        }
+        plat.dx = plat.x - prevX;
+      });
+
+      if (player.standingPlatform) {
+        player.x += player.standingPlatform.dx;
+      }
+
+      const currentSpeed = player.speedBoostTimer > 0 ? player.baseSpeed * 1.45 : player.baseSpeed;
+      if (keys.left) player.vx = -currentSpeed;
+      else if (keys.right) player.vx = currentSpeed;
+      else player.vx = 0;
+
+      player.x += player.vx;
+      if (player.x < 0) player.x = 0;
+      if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+
+      const prevBottom = player.y + player.height;
+      player.vy += player.gravity;
+      player.y += player.vy;
+      player.grounded = false;
+      player.standingPlatform = null;
+
+      if (player.vy >= 0) {
+        platforms.forEach(plat => {
+          if (
+            prevBottom <= plat.y + 6 &&
+            player.y + player.height >= plat.y &&
+            player.x + player.width > plat.x + 8 &&
+            player.x < plat.x + plat.width - 8
+          ) {
+            player.y = plat.y - player.height;
+            player.vy = 0;
+            player.grounded = true;
+            player.standingPlatform = plat;
+          }
+        });
+      }
+
+      if (player.y + player.height >= GROUND_Y) {
+        player.y = GROUND_Y - player.height;
+        player.vy = 0;
+        player.grounded = true;
+        player.standingPlatform = null;
+        combo = 0;
+      }
+
+      spawnObjects();
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        item.y += item.vy;
+        if (checkCollision(player, item)) {
+          if (item.type === 'coffee') {
+            playSound('coffee');
+            player.hp = Math.min(player.maxHp, player.hp + 25);
+            player.speedBoostTimer = 300;
+            createParticles(item.x + 15, item.y + 15, '#f77f00', 14);
+            addFloatingText(player.x, player.y - 10, '+25 HP & SPEED!', '#ffd166');
+          } else {
+            playSound('collect');
+            const pointsEarned = player.grounded ? 1 : 1 + combo;
+            if (!player.grounded) combo++;
+            score += pointsEarned;
+            createParticles(item.x + 15, item.y + 15, item.type === 'ring' ? '#4cc9f0' : '#ff4d6d', 12);
+            addFloatingText(
+              item.x,
+              item.y,
+              pointsEarned > 1 ? `+${pointsEarned} COMBO!` : '+1',
+              '#ffffff'
+            );
+          }
+          items.splice(i, 1);
+          continue;
+        }
+        if (item.y > GROUND_Y) items.splice(i, 1);
+      }
+
+      for (let i = bugs.length - 1; i >= 0; i--) {
+        const bug = bugs[i];
+        bug.x += bug.vx;
+        if (checkCollision(player, bug)) {
+          if (player.invulnTimer === 0) {
+            playSound('hurt');
+            player.hp = Math.max(0, player.hp - 25);
+            player.invulnTimer = 60;
+            screenShake = 12;
+            player.x = Math.max(20, player.x - 45);
+            createParticles(player.x + 24, player.y + 32, '#ff4d6d', 15);
+            addFloatingText(player.x, player.y - 15, '-25 HP!', '#ff4d6d');
+            if (player.hp <= 0) {
+              gameRunning = false;
+              clearTouchInputs();
+              gameoverScreen.classList.remove('hidden');
+            }
+          }
+          bugs.splice(i, 1);
+          continue;
+        }
+        if (bug.x < -50) bugs.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.2;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 0.8;
+        ft.life--;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      if (score >= TARGET_SCORE && checkCollision(player, bride)) {
+        playSound('win');
+        gameRunning = false;
+        clearTouchInputs();
+        winScreen.classList.remove('hidden');
+      }
+    }
+
+    // ==========================================
+    // 8. HUD (HEALTHBAR + LOVE SCORE) & RENDER
+    // ==========================================
+    function drawHUD() {
+      ctx.fillStyle = '#1a1625';
+      ctx.fillRect(14, 14, 240, 42);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 14, 240, 42);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '10px "Press Start 2P"';
+      ctx.fillText(`HP: ${player.hp}/${player.maxHp}`, 24, 30);
+
+      const barX = 24;
+      const barY = 36;
+      const barWidth = 220;
+      const barHeight = 12;
+      ctx.fillStyle = '#3d3456';
+      ctx.fillRect(barX, barY, barWidth, barHeight);
+      const hpRatio = player.hp / player.maxHp;
+      ctx.fillStyle = hpRatio > 0.5 ? '#52b788' : hpRatio > 0.25 ? '#ffd166' : '#ff4d6d';
+      ctx.fillRect(barX, barY, Math.floor(barWidth * hpRatio), barHeight);
+
+      ctx.fillStyle = '#1a1625';
+      ctx.fillRect(526, 14, 260, 42);
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeRect(526, 14, 260, 42);
+      ctx.fillStyle = '#ffd166';
+      ctx.font = '11px "Press Start 2P"';
+      ctx.fillText(`LOVE: ${Math.min(score, TARGET_SCORE)}/${TARGET_SCORE}`, 540, 40);
+
+      if (player.speedBoostTimer > 0) {
+        ctx.fillStyle = '#f77f00';
+        ctx.font = '10px "Press Start 2P"';
+        ctx.fillText('☕ CAFFEINE BOOST!', 280, 32);
+      }
+
+      if (score >= TARGET_SCORE) {
+        ctx.fillStyle = '#ff4d6d';
+        ctx.font = '11px "Press Start 2P"';
+        ctx.fillText('REACH THE BRIDE! >>>', 280, 50);
+      }
+    }
+
+    function draw() {
+      ctx.save();
+      if (screenShake > 0) {
+        const dx = (Math.random() - 0.5) * 8;
+        const dy = (Math.random() - 0.5) * 8;
+        ctx.translate(dx, dy);
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground();
+
+      drawPixelArt(BRIDE_SPRITE, bride.x, bride.y, 4);
+
+      if (player.invulnTimer % 6 < 4) {
+        drawPixelArt(GROOM_SPRITE, player.x, player.y, 4);
+      }
+
+      items.forEach(item => {
+        let sprite = HEART_SPRITE;
+        if (item.type === 'ring') sprite = RING_SPRITE;
+        if (item.type === 'coffee') sprite = COFFEE_SPRITE;
+        drawPixelArt(sprite, item.x, item.y, 3);
+      });
+
+      bugs.forEach(bug => {
+        drawPixelArt(BUG_SPRITE, bug.x, bug.y, 3);
+      });
+
+      particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+
+      floatingTexts.forEach(ft => {
+        ctx.fillStyle = ft.color;
+        ctx.font = '10px "Press Start 2P"';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+
+      drawHUD();
+      ctx.restore();
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    function resetGame() {
+      score = 0;
+      combo = 0;
+      player.x = 60;
+      player.y = GROUND_Y - player.height;
+      player.vx = 0;
+      player.vy = 0;
+      player.grounded = true;
+      player.standingPlatform = null;
+      player.hp = player.maxHp;
+      player.invulnTimer = 0;
+      player.speedBoostTimer = 0;
+      platforms[0].x = platforms[0].startX;
+      platforms[0].vx = 1.4;
+      platforms[0].dx = 0;
+      platforms[1].x = platforms[1].startX;
+      platforms[1].vx = -1.7;
+      platforms[1].dx = 0;
+      items = [];
+      bugs = [];
+      particles = [];
+      floatingTexts = [];
+      spawnTimer = 0;
+      clearTouchInputs();
+      startScreen.classList.add('hidden');
+      gameoverScreen.classList.add('hidden');
+      winScreen.classList.add('hidden');
+      gameRunning = true;
+    }
+
+    startBtn.addEventListener('click', resetGame);
+    retryBtn.addEventListener('click', resetGame);
+    replayBtn.addEventListener('click', resetGame);
+    loop();
+  </script>
+</body>
+</html>
