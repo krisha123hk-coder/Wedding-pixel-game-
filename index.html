@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Wedding Quest v2.0 | Happy Marriage Sir!</title>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <title>Wedding Quest | Happy Marriage Sir!</title>
   <style>
     * {
       box-sizing: border-box;
@@ -152,9 +152,7 @@
 </head>
 <body>
 
-  <!-- Congratulations Sir! Wishing you a lifetime of zero bugs, 100% uptime, and infinite happiness! -->
-
-  <h1>WEDDING QUEST v2.0</h1>
+  <h1>WEDDING QUEST</h1>
 
   <div id="game-container">
     <canvas id="gameCanvas" width="800" height="450"></canvas>
@@ -167,9 +165,9 @@
       <button type="button" class="touch-btn" id="btn-jump" aria-label="Jump">▲</button>
     </div>
 
-    <!-- Start Screen -->
+    // Start Screen
     <div id="start-screen" class="overlay">
-      <h2>HELP MR.CHAN REACH THE ALTAR!</h2>
+      <h2>HELP MR.CHAN REACH THE ALTAR!(best played on laptop or PC)</h2>
       <p>
         Collect <strong>24 Love Points</strong> to unlock Marriage v2.0.<br>
         Grab <strong>Coffee Cups</strong> for +25 HP &amp; Speed Boost!<br>
@@ -183,19 +181,20 @@
     <div id="gameover-screen" class="overlay hidden">
       <h2 style="color: #ff4d6d;">FATAL ERROR 404!<br>HP DEPLETED</h2>
       <p>
-        Too many syntax bugs slowed Sir down before reaching the altar.<br><br>
+        Too many syntax bugs slowed you down before reaching the altar.<br><br>
         Hit debug and try again!
       </p>
       <button class="btn" id="retry-btn">DEBUG &amp; RETRY</button>
     </div>
 
-    <!-- Victory Screen -->
+    // Win Screen
     <div id="win-screen" class="overlay hidden">
-      <h2>QUEST COMPLETE!<br>MARRIAGE v2.0 DEPLOYED</h2>
-      <p>
+      <h1>QUEST COMPLETE!<br>
+      <h2>
         Dear Mr. Chan and Mrs. Chan,<br><br>
         Congratulations on getting married! May your love be as strong as your code, and may your life together be filled with joy, laughter, and endless adventures.<br><br>
-      </p>
+      </h2>
+      <h2>-Krisha Roka</h2>
       <button class="btn" id="replay-btn">PLAY AGAIN</button>
     </div>
   </div>
@@ -211,9 +210,7 @@
     const retryBtn = document.getElementById('retry-btn');
     const replayBtn = document.getElementById('replay-btn');
 
-    // ==========================================
     // 1. RETRO 8-BIT SOUND SYNTHESIZER
-    // ==========================================
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
 
@@ -278,9 +275,7 @@
       }
     }
 
-    // ==========================================
     // 2. PIXEL ART SPRITES
-    // ==========================================
     const PALETTE = {
       '.': null,
       'K': '#1a1a1a',
@@ -291,45 +286,46 @@
       'C': '#4cc9f0',
       'B': '#6d4c41',
       'G': '#52b788',
-      'O': '#f77f00'
+      'O': '#f77f00',
+      'P': '#ff9cb5'
     };
 
     const GROOM_SPRITE = [
-      "....KKKK....",
-      "...KKKKKK...",
-      "...KSSSSK...",
-      "...KSKSKK...",
-      "...KSSSSK...",
-      "....KKKK....",
-      "..KKKKKKKK..",
-      ".KKKWKKWKKK.",
-      ".KKKWRWKKKK.",
-      ".SSKKKKKKSS.",
-      ".SSKKKKKKSS.",
-      "...KKKKKK...",
-      "...KK..KK...",
-      "...KK..KK...",
-      "..KKK..KKK..",
-      "............"
+      "..KKKKKKK..",
+      ".KKKKKKKK..",
+      ".KKSSSSSK..",
+      ".KSSKSSKS..",
+      ".KSPKSSKP..",
+      "..KSSSSSS..",
+      "...KWRWK...",
+      ".KKKRRKKK..",
+      ".KKKKKKKK..",
+      ".KKKKKKKK..",
+      ".KKKKKKKK..",
+      ".KKKKKKKK..",
+      ".SSKKKKKS..",
+      "..KK..KK...",
+      "..KK..KK...",
+      "..BBB.BBB.."
     ];
 
     const BRIDE_SPRITE = [
-      "...WWWWWW...",
-      "..WBBBBBBW..",
-      ".WWBSSSSBWW.",
-      ".WWBSKSKBWW.",
-      ".WWBSSSSBWW.",
-      "..WWBBBBWW..",
-      "...WWWWWW...",
-      "..WWWWWWWW..",
-      ".SSWWWRWWSS.",
-      ".SSWWWWWWSS.",
+      "..WBBBBBBB..",
+      ".WBBBBSBBBB.",
+      ".WBBSSSSBBB.",
+      ".WBBSKSSKSB.",
+      ".WBSPKSSKP..",
+      ".WBBSSSSSS..",
+      "WWBBBSSWB...",
+      ".WBBWWWWBW..",
+      ".WWBBWWRWWW.",
+      "..SSBWWWWS..",
+      "..SSWWWWWS..",
+      "..SSWWWWWS..",
       "..WWWWWWWW..",
       ".WWWWWWWWWW.",
-      "WWWWWWWWWWWW",
-      "WWWWWWWWWWWW",
-      ".WW..WW..WW.",
-      "............"
+      ".WWWWWWWWWW.",
+      "WWWWWWWWWWWW"
     ];
 
     const RING_SPRITE = [
@@ -346,16 +342,16 @@
     ];
 
     const HEART_SPRITE = [
-      "..........",
-      ".RR....RR.",
-      "RRRR..RRRR",
-      "RRRRRRRRRR",
-      "RRRRRRRRRR",
-      ".RRRRRRRR.",
-      "..RRRRRR..",
-      "...RRRR...",
-      "....RR....",
-      ".........."
+      "............",
+      "..RR....RR..",
+      "RRRRR..RRRRR",
+      "RRRRRRRRRRRR",
+      "RRRRRRRRRRRR",
+      ".RRRRRRRRRR.",
+      "..RRRRRRRR..",
+      "...RRRRRR...",
+      ".....RR.....",
+      "............"
     ];
 
     const COFFEE_SPRITE = [
@@ -402,9 +398,7 @@
       }
     }
 
-    // ==========================================
     // 3. GAME STATE, PLATFORMS & ENTITIES
-    // ==========================================
     let gameRunning = false;
     let score = 0;
     let combo = 0;
@@ -455,9 +449,7 @@
 
     const keys = { left: false, right: false, up: false };
 
-    // ==========================================
     // 4. CONTROLS
-    // ==========================================
     function tryJump() {
       if (player.grounded && gameRunning) {
         player.vy = player.jumpPower;
@@ -532,9 +524,8 @@
 
     window.addEventListener('blur', clearTouchInputs);
 
-    // ==========================================
-    // 5. VISUAL EFFECTS (PARTICLES & FLOATING TEXT)
-    // ==========================================
+
+    // 5. VISUAL EFFECTS 
     function createParticles(x, y, color, count = 10) {
       for (let i = 0; i < count; i++) {
         particles.push({
@@ -553,9 +544,7 @@
       floatingTexts.push({ x, y, text, color, life: 45 });
     }
 
-    // ==========================================
     // 6. BACKGROUND & PLATFORMS
-    // ==========================================
     function drawBackground() {
       ctx.fillStyle = '#8ecae6';
       ctx.fillRect(0, 0, canvas.width, GROUND_Y);
@@ -598,9 +587,7 @@
       ctx.fillRect(0, GROUND_Y + 24, canvas.width, canvas.height - GROUND_Y - 24);
     }
 
-    // ==========================================
     // 7. SPAWNING & GAME LOGIC
-    // ==========================================
     let spawnTimer = 0;
 
     function spawnObjects() {
@@ -784,9 +771,7 @@
       }
     }
 
-    // ==========================================
     // 8. HUD (HEALTHBAR + LOVE SCORE) & RENDER
-    // ==========================================
     function drawHUD() {
       ctx.fillStyle = '#1a1625';
       ctx.fillRect(14, 14, 240, 42);
